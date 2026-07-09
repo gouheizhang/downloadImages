@@ -175,6 +175,23 @@ class VideoMetadataTests(unittest.TestCase):
         self.assertIn("DX", comments)
         self.assertLess(comments.index("DX"), comments.index("Z 9"))
 
+    def test_still_summary_includes_lock_on_settings(self):
+        """BlockShotAFResponse and SubjectMotion are included in still summaries."""
+        sample_json = """[{
+            "SourceFile": "/tmp/test.NEF",
+            "Nikon:AFAreaMode": "Auto",
+            "NikonCustom:BlockShotAFResponse": "3 (Normal)",
+            "NikonCustom:SubjectMotion": "Erratic"
+        }]"""
+        with patch(
+            "downloadImages.decode_metadata.subprocess.run",
+            return_value=_CompletedProcess(sample_json),
+        ):
+            summaries = extract_still_metadata_summaries(["/tmp/test.NEF"])
+        summary = summaries[os.path.normpath("/tmp/test.NEF")]
+        self.assertIn("Lock-On 3 (Normal)", summary)
+        self.assertIn("Erratic", summary)
+
 
 if __name__ == "__main__":
     unittest.main()

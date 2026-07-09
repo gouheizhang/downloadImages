@@ -244,6 +244,8 @@ def _build_still_summary(normalized: dict[str, str]) -> str:
 
     af_area_mode = _first_tag_value(normalized, ["Nikon:AFAreaMode"])
     subject_detection = _first_tag_value(normalized, ["Nikon:SubjectDetection"])
+    block_shot_af_response = _first_tag_value(normalized, ["NikonCustom:BlockShotAFResponse"])
+    subject_motion = _first_tag_value(normalized, ["NikonCustom:SubjectMotion"])
     shooting_mode = _first_tag_value(normalized, ["Nikon:ShootingMode"])
     picture_control = _first_tag_value(normalized, ["Nikon:PictureControlName"])
     vibration_reduction = _first_tag_value(normalized, ["Nikon:VibrationReduction", "Nikon:ElectronicVR"])
@@ -253,6 +255,10 @@ def _build_still_summary(normalized: dict[str, str]) -> str:
         parts.append(af_area_mode)
     if subject_detection:
         parts.append(subject_detection)
+    if block_shot_af_response:
+        parts.append(f"Lock-On {block_shot_af_response}")
+    if subject_motion:
+        parts.append(subject_motion)
     fps = _build_still_frame_rate(normalized)
     if fps:
         parts.append(fps)
