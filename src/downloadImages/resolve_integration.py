@@ -21,6 +21,7 @@ def _launchResolve():
     """
 
     ATTEMPT_SECONDS = 120.0
+    resolve_launched = False
 
     while True:
         # First check if Resolve is already available
@@ -28,23 +29,26 @@ def _launchResolve():
         if resolve is not None:
             return resolve
 
-        # Resolve is not available, launch it
-        if 'darwin' in sys.platform:
-            # macOS
-            try:
-                subprocess.Popen(['open', '-a', RESOLVE_APP_NAME])
-            except Exception as e:
-                print(f"Error launching DaVinci Resolve on macOS: {e}")
-                return False
-        else:
-            # Windows
-            try:
-                subprocess.Popen([RESOLVE_EXE_PATH])
-            except Exception as e:
-                print(f"Error launching DaVinci Resolve on Windows: {e}")
-                return False
+        # Resolve is not available, launch it (only if not already launched)
+        if not resolve_launched:
+            if 'darwin' in sys.platform:
+                # macOS
+                try:
+                    subprocess.Popen(['open', '-a', RESOLVE_APP_NAME])
+                    resolve_launched = True
+                except Exception as e:
+                    print(f"Error launching DaVinci Resolve on macOS: {e}")
+                    return False
+            else:
+                # Windows
+                try:
+                    subprocess.Popen([RESOLVE_EXE_PATH])
+                    resolve_launched = True
+                except Exception as e:
+                    print(f"Error launching DaVinci Resolve on Windows: {e}")
+                    return False
 
-        # Wait for Resolve to start up, retrying GetResolve() every 0.5 seconds for up to 20 seconds
+        # Wait for Resolve to start up, retrying GetResolve() every 0.5 seconds for up to 120 seconds
         start_time = time.time()
         while time.time() - start_time < ATTEMPT_SECONDS:
             resolve = GetResolve()
