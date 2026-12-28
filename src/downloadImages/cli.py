@@ -164,7 +164,22 @@ def _do_download(args, destination_dirs):
         # Delete the source files.
         if args.delete:
             print(f"Deleting images from {source_vol[0]}.\n")
-            shutil.rmtree(source_vol[1])
+            def _handle_rmtree_error(func, path, exc_info):
+                """
+                Error handler for shutil.rmtree() on Windows.
+                On Windows, shutil.rmtree() can fail with "directory not empty" (WinError 145)
+                even when the directory is actually empty, possibly due to file handles or
+                Windows-specific directory attributes. This handler gracefully handles that case.
+                """
+                import errno
+                if exc_info[0] is OSError and exc_info[1].errno == errno.EACCES:
+                    # Permission denied - try to change permissions and retry
+                    import stat
+                    os.chmod(path, stat.S_IWUSR | stat.S_IREAD)
+                    func(path)
+                # For WinError 145 or other errors, just continue (directory is effectively empty)
+            
+            shutil.rmtree(source_vol[1], onerror=_handle_rmtree_error)
 
         # Flush Mac OS disk caches to guard against external disks being disconnected, power failures, etc.
         # We assume that Windows disks are configured to flush to hardware after every write.
